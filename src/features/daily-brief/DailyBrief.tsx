@@ -33,10 +33,10 @@ const metrics = [
   },
   {
     field: "netCost",
-    label: "Net reported cost",
+    label: "Total spend",
     icon: Coins01Icon,
     format: (n: number) => dollars.format(n),
-    detail: "All reported USD charges and credits.",
+    detail: "Negative costs are excluded.",
   },
 ] as const
 

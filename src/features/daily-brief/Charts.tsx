@@ -162,7 +162,7 @@ export function Rankings({
       <h3>{field === "netCost" ? "Spend by service" : "Traffic by service"}</h3>
       <p className="chart-detail">
         {field === "netCost"
-          ? "Net USD per service, including credits."
+          ? "USD per service, excluding negative costs."
           : "Each service’s share of all requests."}
       </p>
       <div className="rank-list">
@@ -206,7 +206,7 @@ export function Rankings({
 const fields = {
   errorRate: "Failure rate",
   requests: "Requests",
-  netCost: "Net cost",
+  netCost: "Spend",
 }
 
 export function ServiceExplorer({

@@ -4,6 +4,7 @@ export const recordKeys = [
   "window",
   "service",
   "region",
+  "cost",
   "q",
   "sort",
   "page",

@@ -12,7 +12,7 @@ export const measurementNotes = [
   {
     title: "Traffic and spend",
     detail:
-      "Traffic sums reported requests. Net cost sums the signed USD amounts in integer cents, including negative entries.",
+      "Traffic sums reported requests. Spend sums reported USD amounts of $0 or more in integer cents. A reading with negative cost still counts toward requests and failures.",
   },
   {
     title: "Headline comparisons",

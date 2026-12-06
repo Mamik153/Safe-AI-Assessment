@@ -71,6 +71,9 @@ export function parseBriefQuery(params: URLSearchParams) {
     throw new BriefQueryError("Unknown service.")
   if (region && !regions.includes(region))
     throw new BriefQueryError("Unknown region.")
+  const cost = params.get("cost")
+  if (cost !== null && cost !== "nonnegative")
+    throw new BriefQueryError("Unknown cost filter.")
   const sort = params.get("sort") ?? "desc"
   if (sort !== "asc" && sort !== "desc")
     throw new BriefQueryError("Sort must be asc or desc.")
@@ -79,6 +82,7 @@ export function parseBriefQuery(params: URLSearchParams) {
     to,
     service,
     region,
+    nonnegativeCostOnly: cost === "nonnegative",
     sort,
     q: (params.get("q") ?? "").trim().toLowerCase(),
     page: positiveInteger(
@@ -112,7 +116,7 @@ function metrics(rows: BriefRecord[]) {
   for (const row of rows) {
     requests += row.requests
     errors += row.errors
-    cents += Math.round(row.cost_usd * 100)
+    if (row.cost_usd >= 0) cents += Math.round(row.cost_usd * 100)
   }
   return {
     requests,
@@ -313,7 +317,10 @@ export function getBriefRecords(
   query: Query,
   orderBy: "date" | keyof typeof readingSortFields = "date"
 ): BriefRecords {
-  const rows = inRange(matchingRows(query), query)
+  const matching = inRange(matchingRows(query), query)
+  const rows = query.nonnegativeCostOnly
+    ? matching.filter((row) => row.cost_usd >= 0)
+    : matching
   rows.sort((a, b) => {
     const order =
       orderBy === "date" || orderBy === "service"

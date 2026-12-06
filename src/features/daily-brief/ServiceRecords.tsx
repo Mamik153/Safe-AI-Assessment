@@ -115,7 +115,7 @@ export function ServiceRecords({
                   "Requests",
                   "Errors",
                   "P95 latency",
-                  "Net cost",
+                  "Reported cost",
                 ].map((t) => (
                   <TableHead key={t}>{t}</TableHead>
                 ))}
@@ -138,7 +138,10 @@ export function ServiceRecords({
                       ? "Unavailable"
                       : count.format(r.p95_ms) + " ms"}
                   </TableCell>
-                  <TableCell>{dollars.format(r.cost_usd)}</TableCell>
+                  <TableCell>
+                    {dollars.format(r.cost_usd)}
+                    {r.cost_usd < 0 && " (excluded from spend)"}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

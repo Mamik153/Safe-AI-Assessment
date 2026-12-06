@@ -31,7 +31,7 @@ describe("Public service daily brief", () => {
     assert.equal(data.insight.daily.length, 14)
     assert.deepEqual(await summary("sort=asc&page=2"), data)
   })
-  it("preserves distinct payments readings, signed spend and missing latency", async () => {
+  it("preserves distinct payments readings and missing latency", async () => {
     const collision = await rows(
       "service=Payments-API&from=2026-10-19&to=2026-10-19"
     )
@@ -43,15 +43,25 @@ describe("Public service daily brief", () => {
       1
     )
     assert.equal(
-      (await summary("service=search&from=2026-10-09&to=2026-10-09")).metrics
-        .netCost,
-      -130.28
-    )
-    assert.equal(
       (await rows("service=auth-api&from=2026-10-15&to=2026-10-15")).records[0]
         .p95_ms,
       null
     )
+  })
+  it("excludes negative amounts from spend while retaining traffic and filterable raw readings", async () => {
+    const query = "service=search&from=2026-10-09&to=2026-10-09"
+    const { metrics, daily, breakdown } = await summary(query)
+    assert.equal(metrics.netCost, 0)
+    assert.equal(daily[0].netCost, 0)
+    assert.equal(breakdown[0].netCost, 0)
+    assert.equal(metrics.requests, 273809)
+    assert.equal(metrics.errorRate, (1695 * 100) / 273809)
+    assert.equal((await rows(query)).records[0].cost_usd, -130.28)
+    assert.equal((await rows(query + "&cost=nonnegative")).totalRecords, 0)
+    const filtered = await rows(full + "&cost=nonnegative&pageSize=1&page=239")
+    assert.equal(filtered.totalRecords, 239)
+    assert.equal(filtered.page, 239)
+    assert.equal(filtered.records.length, 1)
   })
   it("sorts and pages the full dataset without gaps or repeats", async () => {
     for (const sort of ["asc", "desc"]) {
@@ -108,6 +118,7 @@ describe("Public service daily brief", () => {
       "pageSize=101",
       "page=1.2",
       "sort=bad",
+      "cost=unknown",
       "service=unknown",
       "region=unknown",
       "from=2026-02-31",
@@ -163,7 +174,9 @@ it("derives chart values and regional service lists from the source rows", async
         )
         assert.equal(
           b.netCost,
-          matches.reduce((n, r) => n + Math.round(r.cost_usd * 100), 0) / 100
+          matches
+            .filter((r) => r.cost_usd >= 0)
+            .reduce((n, r) => n + Math.round(r.cost_usd * 100), 0) / 100
         )
       }
       for (const d of result.focus.daily) {
@@ -194,6 +207,7 @@ it("isolates the edition, chart, and records on shared URLs and invalid input", 
       },
     })
   }
+  assert.equal(load(full + "&cost=nonnegative").rows?.totalRecords, 239)
   const edition = load("")
   assert.deepEqual(load("chartService=%20").trend, edition.trend)
   const chart =
@@ -238,7 +252,7 @@ it("requires matching service-region days for last-month comparisons", async () 
   assert.deepEqual(comparableMetrics([r], [earlier], 1), {
     requests: 100,
     errorRate: 2,
-    netCost: -3.11,
+    netCost: 0,
   })
   assert.equal(comparableMetrics([r], [earlier], 2), null)
   assert.equal(
