@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises"
 import { existsSync } from "node:fs"
 import { extname, resolve } from "node:path"
-import { serve } from "@hono/node-server"
 import { Hono } from "hono"
 import { createApiApp } from "./app"
 import { serverConfig } from "./config/env"
@@ -27,7 +26,7 @@ const CONTENT_TYPES: Record<string, string> = {
   ".ico": "image/x-icon",
 }
 
-async function createProductionServer() {
+export async function createProductionServer() {
   const app = new Hono()
   const isrCache = new IsrCacheEngine()
 
@@ -188,17 +187,3 @@ async function createProductionServer() {
 
   return app
 }
-
-createProductionServer().then((app) => {
-  serve(
-    {
-      fetch: app.fetch,
-      port: serverConfig.port,
-    },
-    (info) => {
-      console.log(
-        `[safe-ai] Full-stack SSR/SSG/ISR + API server listening on http://localhost:${info.port}`
-      )
-    }
-  )
-})

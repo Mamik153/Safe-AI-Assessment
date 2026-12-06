@@ -7,7 +7,7 @@
     "dev": "vite",
     "dev:api": "bun run --watch server/api-server.ts",
     "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx && bun run scripts/prerender.ts",
-    "start": "NODE_ENV=production bun run server/index.ts",
+    "start": "NODE_ENV=production bun run server/start.ts",
     "test": "bun test",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
