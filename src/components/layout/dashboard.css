@@ -78,8 +78,8 @@
   color: #352f1a;
   background: #f9e9a2;
 }
-.desk-sidebar nav a:last-child,
-.desk-drawer nav a:last-child {
+.desk-sidebar nav a[href="/login"],
+.desk-drawer nav a[href="/login"] {
   margin-top: 12px;
 }
 .rail-toggle {
@@ -224,20 +224,11 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.widget-selects label {
+.select-field {
   display: grid;
   gap: 3px;
   font-size: 12px;
   color: var(--muted-foreground);
-}
-.widget-selects select {
-  font: 500 12px var(--font-sans);
-  background: #f8f7ee;
-  border: 1px solid var(--input);
-  color: var(--foreground);
-  border-radius: 12px;
-  padding: 8px;
-  max-width: 100%;
 }
 .plot-value {
   margin-top: 6px;
@@ -469,9 +460,23 @@
   gap: 10px;
   align-items: center;
 }
+.live-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+.live-toolbar .select-field:first-child { flex: 1 1 220px; min-width: 0; }
+.live-toolbar input { height: 32px; color: var(--foreground); }
+.live-results .brief-pagination { margin-top: 18px; }
 .readings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(275px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
   gap: 16px;
 }
 .reading-heading {

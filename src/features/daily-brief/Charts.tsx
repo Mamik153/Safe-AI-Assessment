@@ -1,3 +1,4 @@
+import { LabeledSelect } from "@/components/layout/LabeledSelect"
 import { useId } from "react"
 import { useInitialState } from "@/hooks/use-initial-state"
 import { trendQuery } from "./queries"
@@ -247,60 +248,40 @@ export function ServiceExplorer({
     <Card className="widget trend-widget" aria-busy={loading}>
       <h2>Service trends</h2>
       <div className="widget-selects">
-        <label>
-          Service
-          <select
-            value={service}
-            onChange={(e) => update({ chartService: e.target.value })}
-          >
-            {summary.services.map((s) => (
-              <option value={s} key={s}>
-                {serviceLabel(s)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Measure
-          <select
-            value={field}
-            onChange={(e) => update({ chartMetric: e.target.value })}
-          >
-            {Object.entries(fields).map(([k, v]) => (
-              <option value={k} key={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Period
-          <select
-            value={days}
-            onChange={(e) => update({ chartDays: e.target.value })}
-          >
-            {!["7", "14", "30"].includes(days) && (
-              <option value={days}>Custom period ({days})</option>
-            )}
-            {[7, 14, 30].map((n) => (
-              <option value={n} key={n}>
-                Last {n} days
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Region
-          <select
-            value={region}
-            onChange={(e) => update({ chartRegion: e.target.value })}
-          >
-            <option value="">All regions</option>
-            {summary.regions.map((r) => (
-              <option key={r}>{r}</option>
-            ))}
-          </select>
-        </label>
+        <LabeledSelect
+          label="Service"
+          value={service}
+          options={Object.fromEntries(
+            summary.services.map((s) => [s, serviceLabel(s)])
+          )}
+          onChange={(s) => update({ chartService: s })}
+        />
+        <LabeledSelect
+          label="Measure"
+          value={field}
+          options={fields}
+          onChange={(value) => update({ chartMetric: value })}
+        />
+        <LabeledSelect
+          label="Period"
+          value={days}
+          options={{
+            [days]: `Last ${days} days`,
+            "7": "Last 7 days",
+            "14": "Last 14 days",
+            "30": "Last 30 days",
+          }}
+          onChange={(d) => update({ chartDays: d })}
+        />
+        <LabeledSelect
+          label="Region"
+          value={region || "all"}
+          options={{
+            all: "All regions",
+            ...Object.fromEntries(summary.regions.map((r) => [r, r])),
+          }}
+          onChange={(r) => update({ chartRegion: r === "all" ? "" : r })}
+        />
       </div>
       {error ? (
         <div role="alert" className="brief-notice">

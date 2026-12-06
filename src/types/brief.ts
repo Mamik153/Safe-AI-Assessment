@@ -21,9 +21,16 @@ export interface UsageMetrics {
 }
 export type DailyMetrics = { date: string } & Partial<UsageMetrics>
 
-export interface LatestReadings {
+export interface LatestReadings extends BriefRecords {
   date: string
-  records: BriefRecord[]
+  services: string[]
+  regions: string[]
+  summary: {
+    readings: number
+    requests: number
+    busiest: BriefRecord | null
+    mostErrors: BriefRecord | null
+  }
   acknowledgements: Record<
     string,
     { acknowledgedBy: string; acknowledgedAt: string; note?: string }

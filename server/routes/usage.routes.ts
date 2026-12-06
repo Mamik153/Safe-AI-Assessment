@@ -5,7 +5,7 @@ import {
   getLatestReadings,
   setAcknowledgement,
 } from "../repositories/usage.repository"
-import { getServiceCatalog } from "../services/brief.service"
+import { BriefQueryError, getServiceCatalog } from "../services/brief.service"
 import { briefRoutes } from "./brief.routes"
 import { sendApiSuccess } from "./response"
 
@@ -18,7 +18,15 @@ usageRoutes.get("/daily", (c) =>
 )
 usageRoutes.get("/live", (c) => {
   c.header("Cache-Control", "private, no-store")
-  return sendApiSuccess(c, getLatestReadings())
+  try {
+    return sendApiSuccess(c, getLatestReadings(new URL(c.req.url).searchParams))
+  } catch (err) {
+    if (!(err instanceof BriefQueryError)) throw err
+    return c.json(
+      { ok: false, error: { code: "INVALID_QUERY", message: err.message } },
+      400
+    )
+  }
 })
 
 usageRoutes.post("/alerts/:serviceId/ack", requireAuthMiddleware, async (c) => {

@@ -1,3 +1,4 @@
+import { readingSortFields } from "../../src/features/live-telemetry/query"
 import sample from "../../data/service-usage.json"
 import type {
   BriefRecord,
@@ -170,10 +171,35 @@ export function getServiceCatalog() {
   }))
 }
 
-export function latestReadings() {
+export function latestReadings(params: URLSearchParams) {
+  const orderBy = params.get("orderBy") ?? "service"
+  if (!Object.hasOwn(readingSortFields, orderBy))
+    throw new BriefQueryError("Unknown readings sort field.")
+  const scoped = new URLSearchParams(params)
+  scoped.set("from", bounds.to)
+  scoped.set("to", bounds.to)
+  scoped.set("q", (params.get("q") ?? "").trim().replace(/\s+/g, "-"))
+  scoped.set("sort", params.get("sort") ?? "asc")
+  const day = records.filter((r) => r.date === bounds.to)
+  const highest = (key: "requests" | "errors") =>
+    day.reduce<BriefRecord | null>(
+      (best, row) => (!best || row[key] > best[key] ? row : best),
+      null
+    )
   return {
+    ...getBriefRecords(
+      parseBriefQuery(scoped),
+      orderBy as keyof typeof readingSortFields
+    ),
     date: bounds.to,
-    records: records.filter((r) => r.date === bounds.to),
+    regions: [...new Set(day.map((r) => r.region))].sort(),
+    services: [...new Set(day.map((r) => r.service))].sort(),
+    summary: {
+      readings: day.length,
+      requests: metrics(day).requests,
+      busiest: highest("requests"),
+      mostErrors: highest("errors"),
+    },
   }
 }
 
@@ -283,15 +309,23 @@ export function getBriefSummary(query: Query): BriefSummary {
   }
 }
 
-export function getBriefRecords(query: Query): BriefRecords {
+export function getBriefRecords(
+  query: Query,
+  orderBy: "date" | keyof typeof readingSortFields = "date"
+): BriefRecords {
   const rows = inRange(matchingRows(query), query)
-  rows.sort(
-    (a, b) =>
-      (query.sort === "asc" ? 1 : -1) * a.date.localeCompare(b.date) ||
+  rows.sort((a, b) => {
+    const order =
+      orderBy === "date" || orderBy === "service"
+        ? a[orderBy].localeCompare(b[orderBy])
+        : a[orderBy] - b[orderBy]
+    return (
+      (query.sort === "asc" ? order : -order) ||
       a.service.localeCompare(b.service) ||
       a.region.localeCompare(b.region) ||
       a.id - b.id
-  )
+    )
+  })
   const totalPages = Math.ceil(rows.length / query.pageSize)
   const page = Math.min(query.page, totalPages || 1)
   const start = (page - 1) * query.pageSize

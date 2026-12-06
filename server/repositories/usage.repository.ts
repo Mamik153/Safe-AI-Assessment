@@ -22,6 +22,6 @@ export function clearAcknowledgement(serviceId: string): void {
   acknowledgementStore.delete(serviceId)
 }
 
-export function getLatestReadings() {
-  return { ...latestReadings(), acknowledgements: getAcknowledgements() }
+export function getLatestReadings(params = new URLSearchParams()) {
+  return { ...latestReadings(params), acknowledgements: getAcknowledgements() }
 }

@@ -1,3 +1,4 @@
+import { liveQuery } from "../../src/features/live-telemetry/query"
 import { getLatestReadings } from "../repositories/usage.repository"
 import {
   BriefQueryError,
@@ -63,9 +64,7 @@ export function loadInitialDataForRoute(options: {
       state.recordsError = err.message
     }
     try {
-      state.trend = getServiceTrend(
-        parseBriefQuery(trendQuery(searchParams))
-      )
+      state.trend = getServiceTrend(parseBriefQuery(trendQuery(searchParams)))
     } catch (err) {
       if (!(err instanceof BriefQueryError)) throw err
       state.trendError = err.message
@@ -73,7 +72,19 @@ export function loadInitialDataForRoute(options: {
     return state
   }
 
-  if (route === "/live")
-    return { route, renderMeta, session, live: getLatestReadings() }
+  if (route === "/live") {
+    const state = {
+      route,
+      renderMeta,
+      session,
+      search: searchParams.toString(),
+    }
+    try {
+      return { ...state, live: getLatestReadings(liveQuery(state.search)) }
+    } catch (err) {
+      if (!(err instanceof BriefQueryError)) throw err
+      return { ...state, liveError: err.message }
+    }
+  }
   return { route, renderMeta, session }
 }

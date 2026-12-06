@@ -246,3 +246,76 @@ it("requires matching service-region days for last-month comparisons", async () 
     null
   )
 })
+
+it("filters and sorts latest-day readings before paging while keeping full-day highlights", async () => {
+  const { loadInitialDataForRoute } =
+    await import("../server/rendering/page-data-loader")
+  const { liveQuery } = await import("../src/features/live-telemetry/query")
+  async function live(query: string) {
+    const result = await api.request("/usage/live?" + liveQuery(query))
+    assert.equal(result.status, 200)
+    return (
+      (await result.json()) as {
+        data: import("../src/types/brief").LatestReadings
+      }
+    ).data
+  }
+  const all = await live("pageSize=100")
+  assert.equal(all.records.length, 8)
+  assert.ok(all.records.every((row) => row.date === all.date))
+  for (const field of ["service", "requests", "errors", "cost_usd"] as const) {
+    for (const sort of ["asc", "desc"]) {
+      const query = "orderBy=" + field + "&sort=" + sort
+      const first = await live(query),
+        second = await live(query + "&page=2")
+      assert.equal(first.totalPages, 2)
+      assert.equal(second.page, 2)
+      const combined = [...first.records, ...second.records]
+      const ordered = [...all.records].sort((a, b) => {
+        const order =
+          field === "service"
+            ? a.service.localeCompare(b.service)
+            : a[field] - b[field]
+        return (
+          (sort === "asc" ? order : -order) ||
+          a.service.localeCompare(b.service) ||
+          a.id - b.id
+        )
+      })
+      assert.deepEqual(combined, ordered)
+    }
+  }
+  const query = "service=AUTH-API&q=auth+api&region=ap-south-1&page=9"
+  const filtered = await live(query)
+  assert.deepEqual(
+    filtered.records.map((row) => row.service),
+    ["auth-api"]
+  )
+  assert.equal(filtered.page, 1)
+  assert.equal(filtered.totalRecords, 1)
+  assert.deepEqual(filtered.summary, all.summary)
+  const empty = await live("service=reports&region=ap-south-1")
+  assert.equal(empty.totalPages, 0)
+  assert.deepEqual(empty.records, [])
+  const ssr = loadInitialDataForRoute({
+    route: "/live",
+    searchParams: new URLSearchParams(query),
+    session: { authenticated: false, user: null },
+    renderMeta: {
+      route: "/live",
+      strategy: "SSR",
+      reason: "test",
+      renderedAt: "",
+    },
+  })
+  assert.deepEqual(ssr.live, filtered)
+  for (const param of [
+    "page=-1",
+    "pageSize=0",
+    "orderBy=unknown",
+    "sort=bad",
+    "region=unknown",
+  ]) {
+    assert.equal((await api.request("/usage/live?" + param)).status, 400)
+  }
+})

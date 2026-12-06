@@ -32,6 +32,7 @@ export interface InitialAppState {
   trend?: ServiceTrend
   trendError?: string
   live?: LatestReadings
+  liveError?: string
 }
 
 export interface ApiResponse<T> {

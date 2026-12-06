@@ -2,7 +2,7 @@
 
 The public homepage shows the sample-backed [daily brief](docs/product/overview.md). See its [implementation plan](docs/plan/daily-brief.md) and [architecture](docs/architecture/daily-brief.md).
 
-The brief combines weekly fleet totals, a service trend explorer, traffic and spend charts, and a searchable records table. Chart and table filters are independent. Latest readings shows the most recent reported day by region. The former Operations URL redirects to the brief.
+The brief combines weekly fleet totals, a service trend explorer, traffic and spend charts, and a searchable records table. Chart and table filters are independent. Latest readings shows a searchable, sortable, paginated grid for the most recent reported day. The former Operations URL redirects to the brief.
 
 ## Sample Auth Accounts
 

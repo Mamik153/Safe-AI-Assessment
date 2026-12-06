@@ -57,10 +57,9 @@ export function PageShell({ children }: { children: ReactNode }) {
     }
   }
   function navigation() {
-    const items = [
-      ...sections,
-      ["/login", user ? "Account" : "Sign in", Login01Icon] as const,
-    ]
+    const items = user
+      ? [...sections, ["/login", "Account", Login01Icon] as const]
+      : sections
     return (
       <nav aria-label="Dashboard">
         {items.map(([href, label, icon]) => (
