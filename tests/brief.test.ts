@@ -48,15 +48,13 @@ describe("Public service daily brief", () => {
       null
     )
   })
-  it("excludes negative amounts from spend while retaining traffic and filterable raw readings", async () => {
+  it("excludes the entire negative-cost reading from records, metrics and trends", async () => {
     const query = "service=search&from=2026-10-09&to=2026-10-09"
     const { metrics, daily, breakdown } = await summary(query)
-    assert.equal(metrics.netCost, 0)
-    assert.equal(daily[0].netCost, 0)
-    assert.equal(breakdown[0].netCost, 0)
-    assert.equal(metrics.requests, 273809)
-    assert.equal(metrics.errorRate, (1695 * 100) / 273809)
-    assert.equal((await rows(query)).records[0].cost_usd, -130.28)
+    assert.deepEqual(metrics, { requests: 0, errorRate: null, netCost: 0 })
+    assert.deepEqual(daily, [{ date: "2026-10-09" }])
+    assert.deepEqual(breakdown, [])
+    assert.equal((await rows(query)).totalRecords, 0)
     assert.equal((await rows(query + "&cost=nonnegative")).totalRecords, 0)
     const filtered = await rows(full + "&cost=nonnegative&pageSize=1&page=239")
     assert.equal(filtered.totalRecords, 239)
@@ -71,13 +69,13 @@ describe("Public service daily brief", () => {
       )
       assert.deepEqual(
         pages.map((p) => p.records.length),
-        [100, 100, 40]
+        [100, 100, 39]
       )
       assert.ok(
-        pages.every((p) => p.totalPages === 3 && p.totalRecords === 240)
+        pages.every((p) => p.totalPages === 3 && p.totalRecords === 239)
       )
       const all = pages.flatMap((p) => p.records)
-      assert.equal(new Set(all.map((r) => r.id)).size, 240)
+      assert.equal(new Set(all.map((r) => r.id)).size, 239)
       const dates = all.map((r) => r.date)
       assert.deepEqual(
         dates,
@@ -146,7 +144,7 @@ it("derives chart values and regional service lists from the source rows", async
       const first = "2026-10-" + String(31 - days).padStart(2, "0")
       const result = await summary("region=" + region + "&from=" + first)
       const subset = source.filter(
-        (r) => r.region === region && r.date >= first
+        (r) => r.region === region && r.date >= first && r.cost_usd >= 0
       )
       const searches = subset.filter(
         (r) => r.service.toLowerCase() === "search"
@@ -174,9 +172,7 @@ it("derives chart values and regional service lists from the source rows", async
         )
         assert.equal(
           b.netCost,
-          matches
-            .filter((r) => r.cost_usd >= 0)
-            .reduce((n, r) => n + Math.round(r.cost_usd * 100), 0) / 100
+          matches.reduce((n, r) => n + Math.round(r.cost_usd * 100), 0) / 100
         )
       }
       for (const d of result.focus.daily) {
@@ -247,12 +243,12 @@ it("requires matching service-region days for last-month comparisons", async () 
     date: "2026-09-30",
     requests: 100,
     errors: 2,
-    cost_usd: -3.11,
+    cost_usd: 3.11,
   }
   assert.deepEqual(comparableMetrics([r], [earlier], 1), {
     requests: 100,
     errorRate: 2,
-    netCost: 0,
+    netCost: 3.11,
   })
   assert.equal(comparableMetrics([r], [earlier], 2), null)
   assert.equal(

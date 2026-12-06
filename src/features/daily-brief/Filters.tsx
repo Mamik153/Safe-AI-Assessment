@@ -78,13 +78,6 @@ function FilterForm({
           ))}
         </select>
       </label>
-      <label>
-        Reported cost
-        <select name="cost" defaultValue={params.get("cost") ?? ""}>
-          <option value="">All costs</option>
-          <option value="nonnegative">$0 or more</option>
-        </select>
-      </label>
       {(["from", "to"] as const).map((key) => (
         <label key={key}>
           {key === "from" ? "From" : "To"}
@@ -109,7 +102,6 @@ export function Filters(props: Props) {
   const key = [
     params.get("service"),
     params.get("region"),
-    params.get("cost"),
     range.from,
     range.to,
   ].join("/")

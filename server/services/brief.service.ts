@@ -11,6 +11,7 @@ import type {
 const seen = new Set<string>()
 const records: BriefRecord[] = []
 for (const [id, row] of sample.entries()) {
+  if (row.cost_usd < 0) continue
   const key = JSON.stringify(row)
   if (seen.has(key)) continue
   seen.add(key)
@@ -82,7 +83,6 @@ export function parseBriefQuery(params: URLSearchParams) {
     to,
     service,
     region,
-    nonnegativeCostOnly: cost === "nonnegative",
     sort,
     q: (params.get("q") ?? "").trim().toLowerCase(),
     page: positiveInteger(
@@ -116,7 +116,7 @@ function metrics(rows: BriefRecord[]) {
   for (const row of rows) {
     requests += row.requests
     errors += row.errors
-    if (row.cost_usd >= 0) cents += Math.round(row.cost_usd * 100)
+    cents += Math.round(row.cost_usd * 100)
   }
   return {
     requests,
@@ -317,10 +317,7 @@ export function getBriefRecords(
   query: Query,
   orderBy: "date" | keyof typeof readingSortFields = "date"
 ): BriefRecords {
-  const matching = inRange(matchingRows(query), query)
-  const rows = query.nonnegativeCostOnly
-    ? matching.filter((row) => row.cost_usd >= 0)
-    : matching
+  const rows = inRange(matchingRows(query), query)
   rows.sort((a, b) => {
     const order =
       orderBy === "date" || orderBy === "service"
