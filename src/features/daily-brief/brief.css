@@ -1,0 +1,166 @@
+.brief-records {
+  margin-top: 18px;
+  background: #fffefa;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.brief-record-title {
+  padding: 23px 26px 12px;
+}
+.brief-record-title h2 {
+  font: 600 28px/1.2 var(--font-heading);
+  letter-spacing: -0.03em;
+  scroll-margin-top: 20px;
+}
+.brief-record-title p {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  margin-top: 3px;
+}
+.brief-search {
+  position: relative;
+  width: min(290px, 100%);
+}
+.brief-search svg {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  pointer-events: none;
+}
+.brief-search input {
+  padding-left: 38px;
+  background: #fff;
+}
+.brief-controls {
+  gap: 12px;
+  padding: 4px 26px 19px;
+  align-items: flex-end;
+}
+.brief-filters {
+  display: flex;
+  gap: 9px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.brief-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #595a4e;
+}
+.brief-filters select,
+.brief-filters input {
+  height: 35px;
+  border: 1px solid var(--input);
+  border-radius: 10px;
+  padding: 0 10px;
+  background: white;
+  color: #23251f;
+  font: 450 14px var(--font-sans);
+}
+.brief-filters select {
+  padding-right: 6px;
+}
+.brief-mobile-filters {
+  display: none;
+}
+.brief-records th {
+  background: #f4f3eb;
+  font-size: 12px;
+  color: #5a5c51;
+  height: 37px;
+}
+.brief-records td {
+  padding-block: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.brief-records th:first-child,
+.brief-records td:first-child {
+  padding-left: 26px;
+}
+.brief-records th:last-child,
+.brief-records td:last-child {
+  padding-right: 26px;
+}
+.brief-records :is(th, td):nth-child(n + 4) {
+  text-align: right;
+}
+.brief-service {
+  font-weight: 600;
+}
+.brief-region {
+  background: #f1f1e9;
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: #55574c;
+  font-size: 12px;
+}
+.brief-pagination {
+  padding: 16px 26px;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+.brief-pagination span {
+  margin-right: auto;
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+.brief-empty,
+.brief-notice {
+  padding: 20px;
+  color: #50492c;
+}
+.brief-notice {
+  background: #fff5cf;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  .brief-record-title {
+    align-items: start;
+    flex-direction: column;
+    padding: 19px 16px 12px;
+  }
+  .brief-search {
+    width: 100%;
+  }
+  .brief-controls {
+    padding: 0 16px 14px;
+  }
+  .brief-desktop-filters {
+    display: none;
+  }
+  .brief-mobile-filters {
+    display: block;
+  }
+  .brief-sheet {
+    max-height: 90svh;
+    overflow-y: auto;
+  }
+  .brief-sheet .brief-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .brief-sheet .brief-filters label {
+    min-width: 0;
+  }
+  .brief-sheet .brief-filters button {
+    grid-column: 1/-1;
+    margin-top: 8px;
+  }
+  .brief-pagination {
+    padding-inline: 16px;
+  }
+}
+.brief-records {
+  margin-top: 28px;
+  border-radius: 22px;
+}
+.brief-records button,
+.brief-search input {
+  border-radius: 12px;
+}

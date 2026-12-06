@@ -31,6 +31,9 @@ function isTheme(value: string | null): value is Theme {
 }
 
 function getSystemTheme(): ResolvedTheme {
+  if (typeof window === "undefined") {
+    return "light"
+  }
   if (window.matchMedia(COLOR_SCHEME_QUERY).matches) {
     return "dark"
   }
@@ -83,18 +86,27 @@ export function ThemeProvider({
   disableTransitionOnChange = true,
   ...props
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    const storedTheme = localStorage.getItem(storageKey)
-    if (isTheme(storedTheme)) {
-      return storedTheme
-    }
+  const [theme, setThemeState] = React.useState<Theme>(defaultTheme)
 
-    return defaultTheme
-  })
+  React.useEffect(() => {
+    let active = true
+    Promise.resolve().then(() => {
+      if (!active) return
+      const storedTheme = window.localStorage.getItem(storageKey)
+      if (isTheme(storedTheme)) {
+        setThemeState(storedTheme)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [storageKey])
 
   const setTheme = React.useCallback(
     (nextTheme: Theme) => {
-      localStorage.setItem(storageKey, nextTheme)
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(storageKey, nextTheme)
+      }
       setThemeState(nextTheme)
     },
     [storageKey]
