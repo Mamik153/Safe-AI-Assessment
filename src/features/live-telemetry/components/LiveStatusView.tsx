@@ -226,19 +226,7 @@ export function LiveStatusView() {
                     </span>
                   </div>
                   <small>{r.region}</small>
-                  <div className="reading-share">
-                    
-                    <div className="rank-track" aria-hidden="true">
-                      <i
-                        style={{
-                          width:
-                            (data.summary.requests
-                              ? (100 * r.requests) / data.summary.requests
-                              : 0) + "%",
-                        }}
-                      />
-                    </div>
-                  </div>
+                  
                   <dl className="reading-data">
                     {[
                       ["Requests", count.format(r.requests)],
